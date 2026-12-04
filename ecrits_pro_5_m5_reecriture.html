@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier de réécriture — Trouver un ou plusieurs synonymes</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);
+ font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);
+ margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;
+ box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;
+ border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+ font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.situ{background:#FCF9FB;border:1px dashed var(--filet);border-radius:8px;padding:16px 18px;margin:16px 0;font-size:15.2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:15px 17px;font-size:14.8px}
+.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:7px;font-size:14.5px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.3px}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.quad>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:12px 13px;font-size:13.6px}
+.quad .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13px;
+ text-transform:uppercase;letter-spacing:.04em}
+.tri .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;
+ text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+tbody th{font-weight:600;color:var(--gris)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td,tr.tot th{background:#FBF3F8;font-weight:800;color:var(--prune-fonce)}
+.dl{display:inline-flex;align-items:center;gap:9px;background:var(--prune);color:#fff;text-decoration:none;
+ padding:11px 20px;border-radius:8px;font-weight:700;font-size:15px;margin:20px 0 4px}
+.dl:hover{background:var(--prune-fonce)}
+ol.q{padding-left:0;list-style:none;counter-reset:q}
+ol.q>li{margin:16px 0;padding-left:38px;position:relative}
+ol.q>li::before{counter-increment:q;content:counter(q);position:absolute;left:0;top:1px;
+ width:26px;height:26px;border-radius:50%;background:var(--prune-clair);color:var(--prune-fonce);
+ font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+b,strong{color:var(--vert)}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;
+ border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:860px){.quad{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.duo,.tri,.quad{grid-template-columns:1fr}h1{font-size:22px}}
+@media print{body{background:#fff}.dl{display:none}header.bandeau{background:#5E1349 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.item{border-top:1px solid var(--filet);padding:12px 0}
+.item:first-of-type{border-top:0}
+.item .lb{font-size:15.5px;margin:0 0 6px}
+.item .lb .n{font-weight:800;color:var(--prune-fonce);margin-right:6px}
+.item textarea{width:100%;box-sizing:border-box;min-height:54px;padding:9px 12px;border:1.5px solid #D9C7D3;border-radius:8px;font:inherit;font-size:15px;line-height:1.5;background:#fff;resize:vertical}
+.item textarea.long{min-height:120px}
+.item textarea:disabled{background:#F7F1F5;color:#4A4A4A}
+.item .cpt{font-size:12.5px;color:var(--gris-moyen);margin:3px 0 0}
+.item .ret{display:none;margin-top:8px;border-radius:8px;padding:9px 12px;font-size:14.5px;background:#F7F1F5;border-left:4px solid var(--gris-moyen)}
+.item .ret.ok{background:#EEF7F1;border-left-color:var(--ok)}
+.item .ret.ko{background:#FDF1EC;border-left-color:#C0612B}
+.item .ret b.v{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.item .ret.ok b.v{color:var(--ok)}.item .ret.ko b.v{color:#A4501F}
+body .item.vu .ret{display:block}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--prune);color:#fff;border:0;padding:12px 22px;border-radius:8px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--prune-fonce)}.btn:disabled{background:#B9A9B4;cursor:default}
+.btn.sec{background:#fff;color:var(--prune);border:1.5px solid var(--prune)}
+.fige{display:inline-block;background:#F4E6EE;color:var(--prune-fonce);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:20px}
+.msg{font-weight:700;font-size:14px;color:var(--ko)}
+.barre{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.score{background:var(--prune-fonce);color:#fff;border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.score .gros{font-family:Georgia,serif;font-size:30px;font-weight:700}.score .lib{font-size:14.5px;color:#EAD3E3}
+.ex{background:#FBF7FA;border:1px dashed #D9C7D3;border-radius:8px;padding:9px 12px;font-size:14.5px;margin:8px 0 4px}
+</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">Écrits professionnels 5 <span>/</span> Module 5</div><h1>Trouver un ou plusieurs synonymes</h1><p class="sous">Atelier de réécriture — écrivez votre version, puis comparez avec les propositions</p>
+</div></header>
+<div class="wrap">
+<div class="carte">
+<div class="enc"><span class="t">CE QUE VOUS ALLEZ FAIRE</span>Vingt phrases, en deux séries. Réécrivez chaque phrase <b>en entier</b> en remplaçant le mot en gras par un synonyme, ou proposez plusieurs synonymes. Cherchez des possibilités parfaitement adaptées au contexte. <b>Écrivez d'abord votre version</b> dans chaque zone : le copier-coller est désactivé.
+Quand l'atelier est complet, validez-le : vos réponses sont figées, puis les propositions s'affichent sous chacune d'elles.
+Plusieurs réponses sont souvent possibles : le repérage automatique est indicatif, c'est votre comparaison qui compte. Aucun résultat n'est transmis : c'est un entraînement.</div>
+<div class="enc ci"><span class="t">CE QUE VOUS POUVEZ GARDER SOUS LES YEUX</span>La fiche mémo du module et un dictionnaire des synonymes : cherchez plusieurs possibilités, puis retenez la plus juste dans le contexte.</div>
+</div>
+<div id="ateliers"></div>
+<div id="final"></div>
+<div class="barre"><button class="btn sec" id="rejouer">↻ Recommencer l'atelier</button>
+<span style="font-size:13px;color:var(--gris-moyen)">Le rejeu efface toutes les réponses.</span></div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div>
+<script>
+['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target.tagName==='TEXTAREA') e.preventDefault(); }));
+const AT = [
+ {
+  "titre": "Synonymes — première série",
+  "consigne": "Remplacez le mot en gras par un synonyme adapté au contexte. Écrivez la phrase en entier.",
+  "exemple": "",
+  "items": [
+   {
+    "id": "a0i0",
+    "lb": "Cette affaire a <b>provoqué</b> une perte de temps.",
+    "prop": "Cette affaire a <b>engendré</b> une perte de temps. (causé, occasionné)",
+    "attendus": [
+     "engendré",
+     "causé",
+     "occasionné",
+     "entraîné",
+     "suscité"
+    ],
+    "interdits": [
+     "provoqué"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i1",
+    "lb": "Notre service est <b>soumis à</b> des impératifs très stricts en ce qui concerne les délais.",
+    "prop": "Notre service est <b>assujetti à</b> des impératifs très stricts. (dépendant de, astreint à)",
+    "attendus": [
+     "assujetti",
+     "dépendant",
+     "astreint",
+     "tenu"
+    ],
+    "interdits": [
+     "soumis"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i2",
+    "lb": "Nous <b>pensons</b> que cette solution vous satisfera.",
+    "prop": "Nous <b>estimons</b> que cette solution vous satisfera. (considérons)",
+    "attendus": [
+     "estimons",
+     "considérons",
+     "jugeons",
+     "croyons"
+    ],
+    "interdits": [
+     "pensons"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i3",
+    "lb": "Les deux experts <b>partagent</b> la position de l'architecte.",
+    "prop": "Les deux experts <b>rejoignent</b> la position de l'architecte. (adoptent, approuvent)",
+    "attendus": [
+     "rejoignent",
+     "adoptent",
+     "approuvent",
+     "épousent",
+     "soutiennent"
+    ],
+    "interdits": [
+     "partagent"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i4",
+    "lb": "Je vous saurais gré de <b>payer</b> cette somme sous 48 heures.",
+    "prop": "Je vous saurais gré de <b>régler</b> cette somme sous 48 heures. (acquitter)",
+    "attendus": [
+     "régler",
+     "acquitter",
+     "verser"
+    ],
+    "interdits": [
+     "payer"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i5",
+    "lb": "Nous devons <b>nous conformer aux</b> directives.",
+    "prop": "Nous devons <b>respecter les</b> directives. (observer les, nous soumettre aux)",
+    "attendus": [
+     "respecter",
+     "observer",
+     "soumettre",
+     "appliquer",
+     "suivre"
+    ],
+    "interdits": [
+     "conformer"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i6",
+    "lb": "Nous vous <b>envoyons</b> la marchandise commandée.",
+    "prop": "Nous vous <b>expédions</b> la marchandise commandée. N.B. Livrer a un sens différent : la marchandise arrive au domicile du client.",
+    "attendus": [
+     "expédions",
+     "adressons",
+     "faisons parvenir"
+    ],
+    "interdits": [
+     "envoyons"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i7",
+    "lb": "En vérifiant la facture, j'ai <b>découvert</b> une erreur.",
+    "prop": "En vérifiant la facture, j'ai <b>remarqué</b> une erreur. (noté, décelé)",
+    "attendus": [
+     "remarqué",
+     "noté",
+     "décelé",
+     "relevé",
+     "constaté",
+     "repéré"
+    ],
+    "interdits": [
+     "découvert"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i8",
+    "lb": "L'expert aura pour mission d'<b>évaluer</b> le montant des dommages.",
+    "prop": "L'expert aura pour mission d'<b>estimer</b> le montant des dommages. (calculer, chiffrer)",
+    "attendus": [
+     "estimer",
+     "calculer",
+     "chiffrer",
+     "déterminer",
+     "apprécier"
+    ],
+    "interdits": [
+     "évaluer"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a0i9",
+    "lb": "Ce formulaire <b>comporte</b> des éléments indispensables.",
+    "prop": "Ce formulaire <b>contient</b> des éléments indispensables. (renferme, comprend)",
+    "attendus": [
+     "contient",
+     "renferme",
+     "comprend",
+     "inclut"
+    ],
+    "interdits": [
+     "comporte"
+    ],
+    "mots": null,
+    "long": false
+   }
+  ]
+ },
+ {
+  "titre": "Synonymes — deuxième série",
+  "consigne": "Remplacez le mot en gras par un synonyme adapté au contexte. Écrivez la phrase en entier.",
+  "exemple": "",
+  "items": [
+   {
+    "id": "a1i0",
+    "lb": "Le client a <b>obtenu</b> 10 % en compensation du désagrément.",
+    "prop": "Le client a <b>reçu</b> 10 % en compensation du désagrément.",
+    "attendus": [
+     "reçu",
+     "perçu",
+     "bénéficié"
+    ],
+    "interdits": [
+     "obtenu"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i1",
+    "lb": "Ces conditions exceptionnelles devraient <b>permettre aux</b> clients de nous confier leurs commandes.",
+    "prop": "Ces conditions exceptionnelles devraient <b>inciter les</b> clients à nous confier leurs commandes. (encourager les)",
+    "attendus": [
+     "inciter",
+     "encourager",
+     "pousser",
+     "amener",
+     "conduire"
+    ],
+    "interdits": [
+     "permettre"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i2",
+    "lb": "Nous vous donnons l'<b>assurance</b> que vous serez reçu par le directeur.",
+    "prop": "Nous vous donnons <b>la certitude</b> que vous serez reçu par le directeur. (la garantie)",
+    "attendus": [
+     "certitude",
+     "garantie"
+    ],
+    "interdits": [
+     "assurance"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i3",
+    "lb": "Le délai de livraison des matières premières a <b>arrêté</b> la fabrication des articles.",
+    "prop": "Le délai de livraison a <b>interrompu</b> la fabrication des articles. (stoppé) — « cessé » ne convient pas : un retard ne cesse pas une activité, il l'interrompt ; c'est la fabrication qui cesse.",
+    "attendus": [
+     "interrompu",
+     "stoppé",
+     "suspendu",
+     "bloqué",
+     "paralysé"
+    ],
+    "interdits": [
+     "arrêté",
+     "cessé"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i4",
+    "lb": "La comptabilité a <b>effectué</b> le virement.",
+    "prop": "La comptabilité a <b>réalisé</b> le virement. (procédé au)",
+    "attendus": [
+     "réalisé",
+     "procédé",
+     "exécuté",
+     "opéré"
+    ],
+    "interdits": [
+     "effectué"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i5",
+    "lb": "Les <b>moyens</b> utilisés par cette entreprise pour augmenter ses ventes sont discutables.",
+    "prop": "Les <b>procédés</b> utilisés par cette entreprise sont discutables. (méthodes)",
+    "attendus": [
+     "procédés",
+     "méthodes",
+     "pratiques",
+     "techniques"
+    ],
+    "interdits": [
+     "moyens"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i6",
+    "lb": "Nous vous remercions de la confiance que vous nous <b>montrez</b>.",
+    "prop": "Nous vous remercions de la confiance que vous nous <b>témoignez</b>. (accordez)",
+    "attendus": [
+     "témoignez",
+     "accordez",
+     "manifestez",
+     "faites"
+    ],
+    "interdits": [
+     "montrez"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i7",
+    "lb": "Les renseignements que l'on m'a <b>donnés</b> sont inexacts.",
+    "prop": "Les renseignements que l'on m'a <b>fournis</b> sont inexacts. (transmis, communiqués)",
+    "attendus": [
+     "fournis",
+     "transmis",
+     "communiqués",
+     "délivrés"
+    ],
+    "interdits": [
+     "donnés"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i8",
+    "lb": "L'association a <b>déterminé</b> les objectifs de l'année.",
+    "prop": "L'association a <b>fixé</b> les objectifs de l'année. (défini, arrêté)",
+    "attendus": [
+     "fixé",
+     "défini",
+     "arrêté",
+     "établi"
+    ],
+    "interdits": [
+     "déterminé"
+    ],
+    "mots": null,
+    "long": false
+   },
+   {
+    "id": "a1i9",
+    "lb": "Soyez <b>certain</b> que nous étudions toutes les possibilités pour vous satisfaire.",
+    "prop": "Soyez <b>assuré</b> que nous étudions toutes les possibilités pour vous satisfaire. (convaincu)",
+    "attendus": [
+     "assuré",
+     "convaincu",
+     "persuadé",
+     "sûr"
+    ],
+    "interdits": [
+     "certain"
+    ],
+    "mots": null,
+    "long": false
+   }
+  ]
+ }
+];
+const TOTAL = 20;
+const etat = AT.map(()=>({valide:false, proches:0}));
+const mots = s => (s.match(/[A-Za-zÀ-ÿœŒ0-9][A-Za-zÀ-ÿœŒ0-9'’-]*/g)||[]).length;
+const norm = s => ' ' + s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-zà-ÿœ0-9' -]/g,' ').replace(/\s+/g,' ') + ' ';
+function contient(rep, m){ const r = norm(rep), t = norm(m).trim(); return r.indexOf(' ' + t + ' ') >= 0 || (t.length >= 5 && r.indexOf(' ' + t) >= 0); }
+function rendre(){
+  document.getElementById('ateliers').innerHTML = AT.map((a,i)=>`
+   <h2><span class="num">${i+1} ·</span>${a.titre}</h2>
+   <div class="carte" id="at${i}">
+    <div class="situ">${a.consigne}</div>
+    ${a.exemple ? `<div class="ex"><b>Exemple :</b> ${a.exemple}</div>` : ''}
+    ${a.items.map((it,k)=>`
+     <div class="item" id="it_${it.id}">
+      <p class="lb"><span class="n">${k+1}.</span>${it.lb}</p>
+      <textarea id="${it.id}" class="${it.long?'long':''}" spellcheck="false" placeholder="Votre version…"></textarea>
+      ${it.mots ? `<p class="cpt" id="c_${it.id}">0 mot · ${it.mots[0]===it.mots[1] ? it.mots[0]+' mots exactement' : 'de '+it.mots[0]+' à '+it.mots[1]+' mots'}</p>` : ''}
+      <div class="ret" id="r_${it.id}"></div>
+     </div>`).join('')}
+    <div class="barre"><button class="btn" id="btn${i}">Valider l'atelier ${i+1} et voir les propositions</button><span id="fige${i}"></span></div>
+   </div>`).join('');
+  AT.forEach((a,i)=>{
+    document.getElementById('btn'+i).addEventListener('click',()=>valider(i));
+    a.items.forEach(it=>{ if(it.mots) document.getElementById(it.id).addEventListener('input',e=>{ const n=mots(e.target.value);
+      document.getElementById('c_'+it.id).textContent = n + (n>1?' mots':' mot') + ' · ' + (it.mots[0]===it.mots[1] ? it.mots[0]+' mots exactement' : 'de '+it.mots[0]+' à '+it.mots[1]+' mots'); }); });
+  });
+}
+function valider(i){
+  if(etat[i].valide) return;
+  const a = AT[i];
+  for(const it of a.items){ const el=document.getElementById(it.id); if(el.value.trim().length<2){ document.getElementById('fige'+i).innerHTML='<span class="msg">Écrivez une version pour chaque phrase avant de valider.</span>'; el.focus(); return; } }
+  let proches = 0;
+  a.items.forEach(it=>{
+    const el=document.getElementById(it.id), v=el.value; el.disabled=true;
+    const reste = it.interdits.find(m=>contient(v,m));
+    const ok = !reste && it.attendus.some(m=>contient(v,m));
+    let verdict, cls;
+    if(reste){ verdict = 'À reprendre : « ' + reste + ' » est toujours là'; cls='ko'; }
+    else if(it.mots){ const n=mots(v); const dans = n>=it.mots[0] && n<=it.mots[1];
+      verdict = n + ' mots — ' + (dans ? 'nombre de mots respecté' : 'hors de la consigne'); cls = dans?'ok':'ko'; if(dans) proches++; }
+    else if(ok){ verdict='Proche d\'une proposition'; cls='ok'; proches++; }
+    else if(it.attendus.length){ verdict='Comparez avec les propositions'; cls=''; }
+    else { verdict='Comparez avec la proposition'; cls=''; }
+    const r=document.getElementById('r_'+it.id); r.className='ret '+cls;
+    r.innerHTML = `<b class="v">${verdict}</b>${it.prop}`;
+    document.getElementById('it_'+it.id).classList.add('vu');
+  });
+  etat[i] = {valide:true, proches};
+  const b=document.getElementById('btn'+i); b.disabled=true; b.textContent='Atelier validé';
+  document.getElementById('fige'+i).innerHTML='<span class="fige">Réponses figées</span>';
+  bilan();
+}
+function bilan(){
+  const faits = etat.filter(e=>e.valide).length;
+  if(faits < AT.length){ document.getElementById('final').innerHTML = `<div class="carte"><div class="enc"><span class="t">AVANCEMENT</span>${faits} atelier${faits>1?'s':''} sur ${AT.length} validé${faits>1?'s':''}.</div></div>`; return; }
+  const s = etat.reduce((t,e)=>t+e.proches,0);
+  document.getElementById('final').innerHTML = `
+   <h2><span class="num">${AT.length+1} ·</span>Votre bilan</h2>
+   <div class="score"><span class="gros">${s} / ${TOTAL}</span><span class="lib">réponses proches d'une proposition — repérage indicatif</span></div>
+   <div class="carte"><div class="enc"><span class="t">CE QUE VOUS EN FAITES</span>Relisez les phrases où votre version s'éloigne des propositions : votre mot est-il aussi précis, aussi juste dans le contexte ? Si oui, il est valable. Notez dans votre carnet de vocabulaire les mots que vous n'aviez pas trouvés.</div></div>`;
+}
+document.getElementById('rejouer').addEventListener('click',()=>location.reload());
+rendre();
+</script>
+</body></html>
